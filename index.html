@@ -560,12 +560,30 @@ body.concrete .block{border-inline-start-color:var(--sun)}
 .hero{overflow:visible}
 .stage-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:24px}.stage-head .meta{grid-column:2;grid-row:1;align-self:start;flex-direction:column;align-items:stretch;gap:8px;min-width:230px}.stage-head .meta label{justify-content:space-between}@media (max-width:640px){.stage-head{grid-template-columns:1fr}.stage-head .meta{grid-column:1;grid-row:2;min-width:0}}
 /* workbook mode: participants fill, they don't restructure */
+/* session 2: rules, steps, prompts */
+.btitle.lbl-fixed{pointer-events:none;cursor:default}
+.rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;counter-reset:r}
+.rules li{counter-increment:r;background:#FFFCF4;border:1.5px solid color-mix(in srgb,var(--pc) 28%,transparent);border-radius:14px;padding:12px 14px 12px 14px;position:relative;padding-inline-start:46px}
+.rules li::before{content:counter(r);position:absolute;inset-inline-start:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center}
+.rules b{display:block;font-size:1.05rem;line-height:1.35;color:var(--ink,#172A45)}
+.rules span{display:block;font-size:.92rem;line-height:1.5;margin-top:3px;opacity:.85}
+.wsteps{margin:0;padding-inline-start:1.4em;display:flex!important;grid-template-columns:none!important;list-style:decimal;flex-direction:column;gap:7px;font-size:1rem;line-height:1.55}
+.wsteps li::marker{color:var(--pc);font-weight:700}
+.prompt{position:relative;background:#FBF8F1;border:1.5px solid color-mix(in srgb,var(--pc) 30%,transparent);border-inline-start:5px solid var(--pc);border-radius:12px;padding:14px 16px 14px 16px}
+.ptext{white-space:pre-wrap;font-size:1rem;line-height:1.7;padding-inline-end:84px}
+.phb{background:color-mix(in srgb,#F2B233 28%,#fff);border-radius:5px;padding:0 4px;font-weight:600}
+.prompt .copy{position:absolute;top:10px;inset-inline-end:10px;border:0;border-radius:999px;background:var(--pc);color:#fff;font:inherit;font-size:.9rem;font-weight:600;padding:6px 14px;cursor:pointer}
+.prompt .copy:hover{filter:brightness(1.08)}
+.prompt .copy:focus-visible{outline:3px solid #F2B233;outline-offset:2px}
+.prompt .copy.ok{background:#3E7C74}
+@media (max-width:560px){.ptext{padding-inline-end:0;padding-top:34px}}
+
 .fields .fl input.lbl-fixed{pointer-events:none;cursor:default;outline:none}
 .block-head .tools,.insert,.fields .fl .x,.qa .q .x{display:none!important}
 .stage-head .meta label:first-child{display:none}
 .btitle,.fl input,.q input{pointer-events:none}
 .phases{grid-template-columns:3fr 3fr 4fr}
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.wsteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .tips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .tips li{background:color-mix(in srgb,var(--pc) 10%,#fff);border:1.5px solid color-mix(in srgb,var(--pc) 35%,transparent);border-radius:999px;padding:6px 14px;font-size:.95rem}
 .check{display:flex;flex-direction:column;gap:10px}
@@ -657,7 +675,7 @@ let observers=[];
 const STATUS={todo:"עוד לא התחלתי",doing:"בעבודה",done:"סיימתי"};
 const KINDS={
   questions:"שאלות ותשובות", note:"טקסט חופשי", list:"רשימה", fields:"שדות",
-  table:"טבלה", tree:"עץ בעיה", grid:"מפת כוח-עניין", tips:"רעיונות", check:"בדיקה", divider:"חלק"
+  table:"טבלה", tree:"עץ בעיה", grid:"מפת כוח-עניין", tips:"רעיונות", check:"בדיקה", divider:"חלק", rules:"כללי אצבע", steps:"צעד אחר צעד", prompt:"פרומפט"
 };
 const uid=()=>Math.random().toString(36).slice(2,10);
 const Q=(...qs)=>({items:qs.map(q=>({id:uid(),q,a:""}))});
@@ -682,10 +700,79 @@ function defaults(sid){
     B("fields","5 למה",FP(["הבעיה","הבעיה שבחרנו"],["למה?","למה זה קורה?"],["למה?","ולמה זה?"],["למה?","ולמה זה?"],["למה?","ולמה זה?"],["למה?","ולמה זה?"],["סיבת השורש","כאן יש לנו השפעה"]),"בחרו בעיה אחת. שאלו \"למה?\" על כל תשובה, עד שמגיעות לסיבה שיש לנו השפעה עליה."),
     B("tree","עץ הבעיה",{problem:"",causes:E(5),effects:E(5)},"התשובות מה-5 למה נכנסות לשורשים. בענפים: מה קורה בגלל הבעיה, ולמי."),
     B("fields","ניסוח הבעיה",FP(["הגדרת הבעיה",""],["קהל היעד",""]))];
+  case "s2":return[
+    B("divider","לפני שמתחילות · כללי אצבע",{}),
+    B("rules","AI עוזר. אנחנו מחליטות",{items:[
+      {t:"בלי שמות ובלי פרטים מזהים",s:"גם במחשב העבודה. מכניסות רק את מה שצריך למשימה."},
+      {t:"מידע על פונים: רק בכלי שהארגון אישר",s:"כלי חינמי או פרטי הוא לא המקום."},
+      {t:"כל תוצר עובר את העין שלי",s:"בודקות עובדות, ומוודאות נהלים וזכויות במקור."},
+      {t:"אני מחליטה, ואני אחראית",s:"ה-AI מכין טיוטה. ההחלטה וההנמקה שלי."},
+      {t:"שקיפות מול הפונים",s:"כשה-AI משפיע על הערכה או החלטה, מספרות להם מראש בשפה פשוטה. מי שלא מסכים מקבל מענה אנושי מלא."},
+      {t:"מתעדות בתיק",s:"כשנעזרנו בכלי בעבודה על תיק."},
+      {t:"צ'אטבוט לא מחליף קשר",s:"ובטח שלא במשבר או במצב של סיכון."},
+      {t:"חיזוי הוא לא החלטה",s:"דירוג של מערכת לא יכול להיות הבסיס היחיד לזכאות או לטיפול."},
+      {t:"AI הוא מראה. ההדרכה היא מצפן",s:"אפשר לסדר מחשבות עם AI, אבל לא מוותרות על הדרכה ועמיתות."}]},
+      "לפי הנחיות האיגוד לשימוש אתי בבינה מלאכותית, דצמבר 2026. בתרגילים היום עובדות רק עם מקרים לדוגמה."),
+
+    B("divider","תרגיל 1 · ההודעה שאני שולחת הכי הרבה",{}),
+    B("steps","צעד אחר צעד · תרגיל 1",{items:[
+      "פותחות Gemini (או ChatGPT, ההנחיות עובדות בשניהם).",
+      "בוחרות הודעה שחוזרת על עצמה. למשל: תזכורת לפגישה, בקשה מפונה להביא מסמכים, זימון לוועדה. או מהחיים: הודעה לקבוצת ההורים בגן.",
+      "מעתיקות את הפרומפט, משלימות את מה שבסוגריים ושולחות."]}),
+    B("prompt","הפרומפט · תבנית להודעה",{text:"אני עובדת סוציאלית במחלקת רווחה. הרבה פעמים אני שולחת [סוג ההודעה, למשל: תזכורת לפגישה].\nתכתוב לי תבנית קצרה ומכבדת להודעה הזו. במקום הפרטים, תשאיר מקומות ריקים בסוגריים מרובעים, כמו [שם] ו[תאריך].\nתכתוב שתי גרסאות: אחת למייל ואחת לוואטסאפ."}),
+    B("prompt","שדרוג · שפה פשוטה",{text:"עכשיו תכתוב גרסה בשפה פשוטה מאוד, לפונה שהעברית לא שפת האם שלו."}),
+    B("prompt","שדרוג · בערבית",{text:"תכתוב את אותה הודעה בערבית."}),
+    B("note","התבנית שלי",{text:""},"מדביקות כאן את התבנית שהכי אהבתן, לשימוש בעבודה."),
+
+    B("divider","תרגיל 2 · מבקשה לתדריך",{}),
+    B("steps","צעד אחר צעד · תרגיל 2",{items:[
+      "בוחרות משימה אחת: מכתב או הפניה, שלד לסיכום ביקור, או הכנה לשיחה קשה. למשל: מכתב ליועצת בית הספר על תלמיד שלא מגיע. או מהחיים: מכתב לוועד הבית.",
+      "שלב א': כותבות את הבקשה בשורה אחת, כמו שאתן כותבות בדרך כלל. למשל: \"תכתוב מכתב לבית ספר על תלמיד שלא מגיע\".",
+      "שלב ב': שולחות את אותה בקשה, הפעם כתדריך עם חמשת הרכיבים (הפרומפט כאן למטה). עונות על השאלות שה-AI שואל.",
+      "שלב ג': משוות בין התוצאה של שלב א' לתוצאה של שלב ב'. אחר כך מבקשות תיקון אחד ממוקד, למשל \"קצר יותר\" או \"רשמי יותר\"."]}),
+    B("prompt","שלב ב' · התדריך",{text:"הקשר: אני [תפקיד] ב[מקום העבודה]. [משפט על המצב, בלי פרטים מזהים].\nתפקיד: תכתוב כמו [למשל: עובדת סוציאלית מנוסה].\nמשימה: [מה צריך לכתוב, ולמי].\nפורמט: [אורך ומבנה, למשל: עד חצי עמוד, פתיחה, בקשה וסיום].\nמגבלות: בלי פרטים מזהים. [טון, למשל: מכבד ולא מאשים].\nלפני שאתה כותב, שאל אותי שאלות כדי לדייק. שאל שאלה אחת בכל פעם."}),
+    B("prompt","שדרוג · ביקורת",{text:"תקרא את המכתב כמו מדריכה מקצועית ותן לי שלוש הערות לשיפור."}),
+    B("tips","עוד שדרוגים",{items:["Canvas: פותחות את הטקסט ב-Canvas, מסמנות פסקה אחת ומבקשות לשנות רק אותה","השוואה: מריצות את אותו תדריך ב-ChatGPT ומשוות"]}),
+
+    B("divider","תרגיל 3 · AI כשותף לחשיבה על הבעיה שלנו",{}),
+    B("steps","צעד אחר צעד · תרגיל 3",{items:[
+      "עובדות בזוגות המיזם, עם הבעיה שהגדרתן במפגש 1 (בלשונית של מפגש 1).",
+      "מעתיקות את ההנחיות אחת אחרי השנייה, באותה שיחה.",
+      "ה-AI לא מציע פתרונות. הוא בודק את הבעיה ונותן רעיונות, ואתן בוחרות מה מתאים לכן.",
+      "את מה שמתאים מעתיקות לחוברת, בלשונית של מפגש 1: ניסוח הבעיה, 5 למה ועץ הבעיה."]}),
+    B("prompt","הנחיה 1 · ההסבר המקדים",{text:"אנחנו שתי עובדות סוציאליות במחלקת רווחה בעירייה, ומשתתפות בקורס על חדשנות ו-AI. בקורס אנחנו מפתחות מיזם קטן שיתמודד עם בעיה מהשטח. בשבוע שעבר הגדרנו בעיה בשיטה של חשיבה עיצובית.\nאנחנו רוצות שתהיה שותף לחשיבה. בשלב הזה אל תציע פתרונות לבעיה. התפקיד שלך הוא לבדוק את הבעיה, לאתגר אותנו ולתת לנו רעיונות לדייק אותה. אנחנו נחליט מה מתאים לנו.\nענה בעברית ובקצרה. אנחנו לא כותבות פרטים מזהים על אנשים.\nאם הבנת, תגיד לנו במשפט אחד מה הבנת, ומה אתה צריך מאיתנו כדי להתחיל."},"פעם אחת, בתחילת השיחה."),
+    B("prompt","הנחיה 2 · בדיקת הבעיה וקהל היעד",{text:"זו הגדרת הבעיה שלנו: [להעתיק מהחוברת, מפגש 1]\nוזה קהל היעד: [להעתיק מהחוברת, מפגש 1]\nתבדוק את ההגדרה לפי השאלות האלה:\n1. האם זו בעיה, או פתרון שמסתתר בתוך הניסוח?\n2. האם היא ממוקדת מספיק כדי שנוכל לעשות משהו בחודשיים הקרובים?\n3. האם ברור למי הבעיה הזו כואבת, והאם קהל היעד מוגדר מספיק?\n4. אילו הנחות יש בניסוח שלנו, שעוד לא בדקנו?\nאחרי ההערות, הצע שני ניסוחים משופרים. אנחנו נבחר, או נשאיר את שלנו."}),
+    B("prompt","עוד לא ניסחנו בעיה?",{text:"עזור לנו לנסח בעיה אחת. שאל אותנו שאלות עד שתבין מה מפריע לנו בשטח."},"במקום הנחיה 2, למי שלא סיימה לנסח במפגש 1."),
+    B("prompt","הנחיה 3 · 5 למה",{text:"עכשיו תבצע עבורנו את תרגיל \"5 למה\" על הבעיה שבחרנו.\nבתרגיל הזה מתחילים מהבעיה ושואלים \"למה זה קורה?\". על התשובה שואלים שוב \"למה?\", וכך חמש פעמים, עד שמגיעים לגורם השורשי של הבעיה.\nתכתוב שתי שרשראות שונות של 5 למה, כל אחת מתחילה בכיוון אחר. בכל שלב תכתוב שאלה ותשובה קצרה.\nבסוף תגיד מה נראה לך הגורם השורשי בכל שרשרת, ומה מזה כדאי לנו לבדוק בשטח. אנחנו ניקח מזה רעיונות ונשלים את התרגיל בעצמנו."}),
+    B("prompt","הנחיה 4 · עץ הבעיה",{text:"עכשיו תבנה עבורנו עץ בעיה על הבעיה שבחרנו.\nבעץ בעיה, הגזע הוא הבעיה. השורשים הם הגורמים: מה גורם לבעיה להתקיים. הענפים הם ההשלכות: מה קורה בגלל הבעיה, לפונים, לצוות ולקהילה.\nתכתוב חמישה גורמים וחמש השלכות, כל אחד במשפט קצר, בשפה מקצועית ולא כללית.\nתסדר הכול בטבלה עם שלוש עמודות: גורמים, הבעיה, השלכות. אחר כך תסמן את הגורם שנראה לך הכי משמעותי, ותסביר במשפט אחד למה."}),
+    B("fields","רגע לעצור",FP(["מה הוא כתב שלא חשבנו עליו?",""],["ומה לא נכון אצלנו?",""])),
+    B("prompt","הנחיה 5 · מה עוד לא שאלנו",{text:"לפי כל מה שעשינו עד עכשיו: אילו שלוש שאלות עוד לא שאלנו את עצמנו?\nומה צריך לבדוק, ואצל מי, כדי לדעת שהבעיה באמת קיימת, ושהיא באמת חשובה לקהל היעד?"}),
+    B("fields","לשמור למפגש 3",FP(["מה צריך לבדוק, ואצל מי?","במפגש 3 נבסס את הבעיה בידע"])),
+    B("prompt","שדרוג · במשפט אחד",{text:"תנסח את הבעיה שלנו במשפט אחד, עד 15 מילים, שגם מישהי מחוץ למחלקה תבין."}),
+
+    B("divider","תרגיל 4 · דף זכויות חזותי",{}),
+    B("steps","צעד אחר צעד · תרגיל 4",{items:[
+      "בוחרות זכות מתוך \"כל זכות\" (למשל הנחה בארנונה) ומעתיקות את הטקסט.",
+      "מעתיקות את שלב 1, מדביקות את הטקסט במקום המסומן ושולחות. אחר כך שלב 2.",
+      "את הכרטיס בונים ב-Canvas. שם העברית יוצאת תקינה, ובתוך תמונות היא משתבשת."]}),
+    B("prompt","שלב 1 · שפה פשוטה",{text:"הנה טקסט על זכות: [להדביק מתוך \"כל זכות\"]\nתכתוב אותו מחדש בשפה פשוטה לפונים: משפטים קצרים, בלי מונחים מקצועיים. מה מגיע, למי, ואיך פונים."}),
+    B("prompt","שלב 2 · כרטיס מידע ב-Canvas",{text:"עכשיו תבנה מזה ב-Canvas כרטיס מידע חזותי בעברית, בגודל של עמוד אחד, עם כותרת, אייקונים ושלושה או ארבעה צעדים ברורים."}),
+    B("prompt","שדרוג · עוד שפה",{text:"תכין את אותו כרטיס גם בערבית."},"אפשר גם ברוסית או באמהרית."),
+    B("prompt","שדרוג · עריכת תמונה",{text:"הנה תמונה של חדר ההמתנה שלנו. תציע איך להפוך אותו למזמין יותר, ותראה לי תמונה של החדר אחרי השינוי, בלי טקסט בתמונה."},"מצלמות פינה במחלקה, בלי אנשים ובלי מסמכים בתמונה, ומצרפות לפרומפט."),
+
+    B("divider","משימה לשבוע",{}),
+    B("steps","המשימה הראשונה בקורס",{items:[
+      "משתמשות בטכניקה אחת מהיום, תדריך או \"שאל אותי שאלות\", במשימה אמיתית מהעבודה.",
+      "בלי פרטים מזהים.",
+      "במפגש 3 מביאות אותה ל\"מה ניסיתי השבוע\"."]}),
+    B("fields","מה ניסיתי השבוע",FP(["המשימה",""],["הטכניקה",""],["מה יצא, ומה הייתי עושה אחרת",""]))];
   default:return[];
   }
 }
 let _TPL=null;function tplLabel(title,i){if(!_TPL){_TPL={};STAGES.forEach(s=>defaults(s.id).forEach(bl=>{if(bl.type==="fields"&&!_TPL[bl.title])_TPL[bl.title]=bl.data.fields.map(f=>f.label);}));}const a=_TPL[title];return a&&i<a.length?a[i]:null}
+const STATIC_T=["rules","steps","prompt","tips"];let _TPB=null;function tplBlock(type,title){if(!_TPB){_TPB={};STAGES.forEach(s=>defaults(s.id).forEach(bl=>{const k=bl.type+"|"+bl.title;if(!_TPB[k])_TPB[k]=bl;}));}return _TPB[type+"|"+title]||null}
+function phSpans(txt){const f=document.createDocumentFragment();String(txt).split(/(\[[^\]]*\])/).forEach(part=>{if(!part)return;if(/^\[/.test(part))f.appendChild(el("span","phb",part));else f.appendChild(document.createTextNode(part));});return f}
+function copyText(txt,btn){const done=()=>{btn.textContent="הועתק ✓";btn.classList.add("ok");setTimeout(()=>{btn.textContent="העתקה";btn.classList.remove("ok")},1800)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(done,()=>fb())}else fb();function fb(){const t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}t.remove()}}
 function freshStage(sid){return{status:"todo",date:(STAGES.find(s=>s.id===sid)||{}).d||"",blocks:defaults(sid),updatedAt:0}}
 
 /* ---------- state ---------- */
@@ -804,7 +891,8 @@ function renderBlock(b,sid,idx){
   const box=el("section","block"); box.dataset.bid=b.id;
   const head=el("div","block-head");
   head.appendChild(el("span","kind",KINDS[b.type]));
-  const title=inp(b.title,"כותרת",v=>{b.title=v;ch()}); title.className="btitle"; title.setAttribute("aria-label","כותרת הבלוק");
+  if(STATIC_T.includes(b.type)){const tb=tplBlock(b.type,b.title); if(tb){b.data=tb.data;b.hint=tb.hint;}}
+  const title=inp(b.title,"כותרת",v=>{b.title=v;ch()}); title.className="btitle lbl-fixed"; title.readOnly=true; title.tabIndex=-1; title.setAttribute("aria-label","כותרת הבלוק");
   head.appendChild(title);
   const tools=el("div","tools");
   const up=el("button",null,"↑");up.type="button";up.title="להזיז למעלה";up.setAttribute("aria-label","להזיז למעלה");up.disabled=idx===0;
@@ -824,6 +912,20 @@ function renderBlock(b,sid,idx){
   const d=b.data;
   if(b.type==="divider"){
     const dv=el("div","divider",b.title); return dv;
+  }
+  if(b.type==="rules"){
+    const ol=el("ol","rules"); d.items.forEach(x=>{const li=el("li");li.appendChild(el("b",null,x.t));if(x.s)li.appendChild(el("span",null,x.s));ol.appendChild(li)}); box.appendChild(ol); box.classList.add("static");
+    return box;
+  }
+  if(b.type==="steps"){
+    const ol=el("ol","wsteps"); d.items.forEach(x=>ol.appendChild(el("li",null,x))); box.appendChild(ol); box.classList.add("static");
+    return box;
+  }
+  if(b.type==="prompt"){
+    const w=el("div","prompt"); const tx=el("div","ptext"); tx.appendChild(phSpans(d.text)); 
+    const bt=el("button","copy","העתקה"); bt.type="button"; bt.setAttribute("aria-label","העתקת הפרומפט: "+b.title); bt.addEventListener("click",()=>copyText(d.text,bt));
+    w.append(bt,tx); box.appendChild(w); box.classList.add("static","is-prompt");
+    return box;
   }
   if(b.type==="tips"){
     const ul=el("ul","tips"); d.items.forEach(x=>ul.appendChild(el("li",null,x))); box.appendChild(ul);
@@ -1071,6 +1173,7 @@ function hasText(b){
     case"check":return d.items.some(i=>i.v);
     case"divider":return true;
     case"tips":return false;
+    case"rules":case"steps":case"prompt":return false;
   }return false;
 }
 function blockHtml(b,color){
