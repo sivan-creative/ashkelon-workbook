@@ -594,6 +594,8 @@ body.concrete .block{border-inline-start-color:var(--sun)}
 .login button{width:100%;margin-top:18px;font:inherit;font-weight:700;font-size:1.05rem;padding:13px;border:0;border-radius:12px;background:#172A45;color:#fff;cursor:pointer}
 .login button[disabled]{opacity:.6;cursor:wait}
 .login .err{color:#b3261e;font-weight:600;min-height:1.4em;margin:10px 0 0;font-size:.92rem}
+.login .link{background:none;color:#172A45;text-decoration:underline;font-weight:600;font-size:.92rem;margin-top:10px;padding:6px;width:auto;display:block;margin-inline:auto}
+.login p{margin:0 0 12px}
 .login small{display:block;margin-top:14px;color:#6b7385;font-size:.82rem;line-height:1.5}
 </style>
 
@@ -1187,6 +1189,7 @@ function showLogin(msg){
     '<label for="lgEmail">אימייל</label><input id="lgEmail" type="email" autocomplete="email" inputmode="email" required>'+
     '<label for="lgPin">קוד של 4 ספרות</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required>'+
     '<div class="err" id="lgErr" role="alert"></div><button type="submit" id="lgGo">כניסה לחוברת</button>'+
+    '<button type="button" class="link" id="lgForgot">שכחתי את הקוד</button>'+
     '<small>בפעם הראשונה: בחרי קוד של 4 ספרות ותזכרי אותו. בפעמים הבאות נכנסים עם אותו אימייל ואותו קוד. לא כותבים בחוברת פרטים מזהים של פונים.</small></form>';
   document.body.appendChild(ov);
   const f=ov.querySelector("form"), em=ov.querySelector("#lgEmail"), pn=ov.querySelector("#lgPin"), er=ov.querySelector("#lgErr"), go=ov.querySelector("#lgGo");
@@ -1203,6 +1206,39 @@ function showLogin(msg){
       er.textContent=e.code==="badpin"?"הקוד לא מתאים לאימייל הזה. נסי שוב, או פני לסיון.":"לא הצלחתי להתחבר. בדקי את החיבור לאינטרנט ונסי שוב.";
       go.disabled=false; go.textContent="כניסה לחוברת";
     }
+  });
+  ov.querySelector("#lgForgot").addEventListener("click",()=>showForgot(ov,em.value.trim().toLowerCase()));
+}
+function showForgot(ov,email0){
+  const f=document.createElement("form"); f.noValidate=true;
+  f.innerHTML='<h2>איפוס קוד</h2><p>נשלח לך למייל קוד איפוס של 6 ספרות. אחר כך תבחרי קוד חדש, וכל מה שכתבת בחוברת נשאר.</p>'+
+    '<label for="fgEmail">אימייל</label><input id="fgEmail" type="email" autocomplete="email" inputmode="email">'+
+    '<div id="fgStep2" hidden><label for="fgCode">קוד האיפוס מהמייל</label><input id="fgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">'+
+    '<label for="fgPin">קוד חדש של 4 ספרות</label><input id="fgPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></div>'+
+    '<div class="err" id="fgErr" role="alert"></div><button type="submit" id="fgGo">שליחת קוד איפוס למייל</button>'+
+    '<button type="button" class="link" id="fgBack">חזרה לכניסה</button>';
+  const old=ov.querySelector("form"); old.replaceWith(f);
+  const em=f.querySelector("#fgEmail"), cd=f.querySelector("#fgCode"), pn=f.querySelector("#fgPin"), er=f.querySelector("#fgErr"), go=f.querySelector("#fgGo"), st2=f.querySelector("#fgStep2");
+  em.value=email0||""; setTimeout(()=>(email0?go:em).focus(),50);
+  let sent=false;
+  f.querySelector("#fgBack").addEventListener("click",()=>{ov.remove();showLogin()});
+  f.addEventListener("submit",async ev=>{
+    ev.preventDefault(); er.textContent="";
+    const email=em.value.trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email)){er.textContent="צריך אימייל תקין";em.focus();return}
+    if(!sent){
+      go.disabled=true; go.textContent="שולחת…";
+      try{await api("forgot",{email});sent=true;em.readOnly=true;st2.hidden=false;go.textContent="איפוס וכניסה";er.textContent="";
+        const ok=document.createElement("p");ok.textContent="שלחנו קוד ל-"+email+". הוא תקף ל-30 דקות. לא הגיע? כדאי לבדוק בקידומי מכירות או בספאם.";st2.prepend(ok);cd.focus()}
+      catch(e){er.textContent=e.code==="nouser"?"לא מצאנו חוברת עם האימייל הזה. אולי נכנסת עם אימייל אחר?":"לא הצלחתי לשלוח. נסי שוב בעוד רגע.";go.textContent="שליחת קוד איפוס למייל"}
+      go.disabled=false; return;
+    }
+    const code=cd.value.trim(), pin=pn.value.trim();
+    if(!/^\d{6}$/.test(code)){er.textContent="קוד האיפוס הוא 6 ספרות";cd.focus();return}
+    if(!/^\d{4}$/.test(pin)){er.textContent="הקוד החדש הוא 4 ספרות";pn.focus();return}
+    go.disabled=true; go.textContent="מאפסת…";
+    try{await api("reset",{email,code,pin});await enter(email,pin,true);ov.remove();toast("הקוד עודכן. ברוכה השבה!")}
+    catch(e){er.textContent=e.code==="badcode"?"קוד האיפוס לא נכון. בדקי שוב במייל.":e.code==="expired"?"קוד האיפוס פג. חזרי לכניסה ובקשי קוד חדש.":"משהו השתבש. נסי שוב.";go.disabled=false;go.textContent="איפוס וכניסה"}
   });
 }
 $("#outBtn").addEventListener("click",async()=>{await flush();LS.del("ashk.wb.me");location.reload()});
