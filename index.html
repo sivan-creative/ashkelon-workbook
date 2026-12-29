@@ -560,6 +560,7 @@ body.concrete .block{border-inline-start-color:var(--sun)}
 .hero{overflow:visible}
 .stage-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:24px}.stage-head .meta{grid-column:2;grid-row:1;align-self:start;flex-direction:column;align-items:stretch;gap:8px;min-width:230px}.stage-head .meta label{justify-content:space-between}@media (max-width:640px){.stage-head{grid-template-columns:1fr}.stage-head .meta{grid-column:1;grid-row:2;min-width:0}}
 /* workbook mode: participants fill, they don't restructure */
+.fields .fl input.lbl-fixed{pointer-events:none;cursor:default;outline:none}
 .block-head .tools,.insert,.fields .fl .x,.qa .q .x{display:none!important}
 .stage-head .meta label:first-child{display:none}
 .btitle,.fl input,.q input{pointer-events:none}
@@ -684,6 +685,7 @@ function defaults(sid){
   default:return[];
   }
 }
+let _TPL=null;function tplLabel(title,i){if(!_TPL){_TPL={};STAGES.forEach(s=>defaults(s.id).forEach(bl=>{if(bl.type==="fields"&&!_TPL[bl.title])_TPL[bl.title]=bl.data.fields.map(f=>f.label);}));}const a=_TPL[title];return a&&i<a.length?a[i]:null}
 function freshStage(sid){return{status:"todo",date:(STAGES.find(s=>s.id===sid)||{}).d||"",blocks:defaults(sid),updatedAt:0}}
 
 /* ---------- state ---------- */
@@ -863,7 +865,7 @@ function renderBlock(b,sid,idx){
     const wrap=el("div","fields"+(/למה/.test(b.title||"")?" chain":""));
     d.fields.forEach((f,i)=>{
       const c=el("div","field"); c.style.setProperty("--i",i); const fl=el("div","fl");
-      const li=inp(f.label,"שם השדה",v=>{f.label=v;ch()});li.setAttribute("aria-label","שם השדה");
+      const tl=tplLabel(b.title,i); if(tl!=null&&tl!==f.label){f.label=tl;} const li=inp(f.label,"שם השדה",v=>{f.label=v;ch()}); li.readOnly=true; li.tabIndex=-1; li.classList.add("lbl-fixed");li.setAttribute("aria-label","שם השדה");
       fl.append(li,xBtn("מחיקת שדה",()=>{d.fields.splice(i,1);rerender()}));
       const isChain=wrap.classList.contains("chain"), last=i===d.fields.length-1;
       const ph=f.ph!=null?f.ph:(isChain?(i===0?"למה זה קורה?":last?"ולמה זה? (כאן בדרך כלל מגיעים לשורש)":"ולמה זה?"):"");
