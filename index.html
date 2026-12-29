@@ -1151,7 +1151,7 @@ $("#htmlBtn").addEventListener("click",async()=>{closeDl();await flush();offer(f
 $("#saveBtn").addEventListener("click",async()=>{STAGES.forEach(s=>{if(LS.get(P+"draft."+s.id))dirty.add(s.id)});await flush();if(!lastErr)toast(db?"נשמר":"נשמר בדפדפן הזה")});
 
 /* ---------- boot (web) ---------- */
-const API="https://script.google.com/macros/s/AKfycbyed5TcLcthNhHg6c_nIPzupOJiKELqSIaYSDezUn3APOuSGm_rd1upOGhGH8hmCX3y/exec";
+const API="https://script.google.com/macros/s/AKfycbzk37U0ITVjjspqxLgc7NkvqL7vDskErS199ZdCfPyzQWZ3YSd7eVlpujU27cpjyMf_9A/exec";
 let ME=null;
 async function api(action,payload){
   const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({action},payload))});
