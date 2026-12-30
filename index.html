@@ -600,6 +600,7 @@ body.concrete .block{border-inline-start-color:var(--sun)}
 .divider small{font-family:Heebo,sans-serif;font-size:.9rem;color:var(--muted);font-weight:500}
 .soon{text-align:center;padding:48px 20px;border:2px dashed color-mix(in srgb,var(--pc) 35%,transparent);border-radius:18px;color:var(--muted);font-size:1.05rem;background:color-mix(in srgb,#fff 70%,transparent)}
 .soon b{display:block;font-family:'Gulash',Rubik,sans-serif;font-size:1.7rem;color:var(--pc);margin-bottom:6px}
+.copy-note{margin:36px auto 18px;max-width:760px;text-align:center;font-size:.85rem;line-height:1.6;color:var(--muted,#5B6478);border-top:1px solid color-mix(in srgb,var(--muted,#5B6478) 30%,transparent);padding-top:14px}
 .hero h1 .h1b{display:block;font-family:Heebo,Rubik,sans-serif;font-size:clamp(1rem,2.2vw,1.3rem);font-weight:700;letter-spacing:.02em;margin:10px 0 6px;color:var(--sun,#F6B737)}
 #h1Name{white-space:nowrap}
 .nmEdit{background:none;border:0;color:inherit;opacity:.45;font-size:1rem;cursor:pointer;vertical-align:middle;padding:2px 6px}.nmEdit:hover{opacity:1}
@@ -651,6 +652,7 @@ body.concrete .block{border-inline-start-color:var(--sun)}
     <div class="track" aria-hidden="true"><i id="trackFill"></i></div>
   </nav>
   <main id="stageHost"></main>
+  <footer class="copy-note">© כל הזכויות שמורות לסיון לוי קשאני · סול. החוברת והתכנים שבה מיועדים למשתתפות הקורס "מחוץ לקופסה" בלבד. אין להעביר את הקישור או את התכנים למי שלא משתתפת בקורס, אלא באישור ישיר מסיון.</footer>
 </div>
 <div id="pdfStage" aria-hidden="true"></div>
 
@@ -1305,7 +1307,7 @@ function showLogin(msg){
     '<label for="lgPin">קוד של 4 ספרות</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required>'+
     '<div class="err" id="lgErr" role="alert"></div><button type="submit" id="lgGo">כניסה לחוברת</button>'+
     '<button type="button" class="link" id="lgForgot">שכחתי את הקוד</button>'+
-    '<small>בפעם הראשונה: בחרי קוד של 4 ספרות ותזכרי אותו. בפעמים הבאות נכנסים עם אותו אימייל ואותו קוד. לא כותבים בחוברת פרטים מזהים של פונים.</small></form>';
+    '<small>בפעם הראשונה: בחרי קוד של 4 ספרות ותזכרי אותו. בפעמים הבאות נכנסים עם אותו אימייל ואותו קוד. לא כותבים בחוברת פרטים מזהים של פונים.<br>© סיון לוי קשאני · סול. הקישור מיועד למשתתפות הקורס בלבד ואין להעבירו הלאה בלי אישור.</small></form>';
   document.body.appendChild(ov);
   const f=ov.querySelector("form"), em=ov.querySelector("#lgEmail"), pn=ov.querySelector("#lgPin"), er=ov.querySelector("#lgErr"), go=ov.querySelector("#lgGo");
   if(msg) er.textContent=msg;
